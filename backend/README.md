@@ -2,7 +2,7 @@
 
 The voice of the [Femto](../README.md) desk robot. The robot detects its wake
 word locally, opens a WebSocket here and streams microphone audio; this
-service bridges that socket to OpenAI's speech-to-speech model (`gpt-live-1`).
+service bridges that socket to OpenAI's speech-to-speech model (`gpt-live-1.1`).
 
 ```
 robot ── PCM 16 kHz ──▶ backend ──▶ OpenAI Live API (hears + speaks)
@@ -36,8 +36,8 @@ Environment variables (the Helm chart in `chart/` sets them from `values.yaml`):
 
 | Variable | Chart value | Meaning |
 |---|---|---|
-| `OPENAI_API_KEY` | `openai.apiKey.*` | Key with `gpt-live-1` access |
-| `OPENAI_LIVE_MODEL` | `openai.liveModel` | Default `gpt-live-1` |
+| `OPENAI_API_KEY` | `openai.apiKey.*` | Key with `gpt-live-1.1` access |
+| `OPENAI_LIVE_MODEL` | `openai.liveModel` | Default `gpt-live-1.1` |
 | `OPENAI_LIVE_VOICE` | `openai.liveVoice` | Built-in voice name or custom voice id (`voice_…`) |
 | `OPENAI_LIVE_VOICE_PROMPT` | `openai.liveVoicePrompt` | Description the custom voice was made from |
 | `HERMES_BASE_URL`, `HERMES_MODEL`, `HERMES_API_KEY` | `hermes.*` | The agent LLM |

@@ -38,7 +38,7 @@ hermes:
 # The robot's audio goes straight to this model, which hears and speaks
 # itself and delegates tool work to Hermes (backend/live_engine.py).
 openai:
-  liveModel: "gpt-live-1"
+  liveModel: "gpt-live-1.1"
   # A built-in voice name (e.g. marin, the API default when empty) or the id
   # ("voice_…") of a voice made from a text description with
   # POST /v1/audio/voices. See backend/CLAUDE.md, "Custom voice".
