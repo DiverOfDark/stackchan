@@ -8,7 +8,7 @@
 
 Voice backend for the **Femto** robot (M5Stack CoreS3, firmware in `firmware/`).
 The robot opens a WebSocket at wake and streams 16 kHz PCM; the backend bridges
-it to OpenAI's speech-to-speech model (`gpt-live-1`), which delegates anything
+it to OpenAI's speech-to-speech model (`gpt-live-1.1`), which delegates anything
 that needs tools to **Hermes**, the self-hosted agent LLM. See **Backend** below.
 
 > **The pipecat pipeline is gone** (Scribe/Whisper STT → Hermes → ElevenLabs/Piper
@@ -238,7 +238,7 @@ and around teardown. `peer_->tick()` stays lock-free (same task as teardown).
   API default is `marin`) or the id of a custom voice (`voice_…`), which is sent
   as `audio.output.voice.id`. The voice is fixed for a session.
 - **Voices made from a text description** are open to every API customer, free
-  to create, work only with `gpt-live-1`, and are limited to 100 per
+  to create, work only with the `gpt-live` models, and are limited to 100 per
   organization:
   ```bash
   curl https://api.openai.com/v1/audio/voices -H "Authorization: Bearer $OPENAI_API_KEY" \

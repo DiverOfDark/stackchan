@@ -1,4 +1,4 @@
-"""Femto voice through OpenAI's speech-to-speech model (`gpt-live-1`).
+"""Femto voice through OpenAI's speech-to-speech model (`gpt-live-1.1`).
 
 One device connection is bridged to one Live API session. The live model
 hears the microphone directly and speaks the replies itself, so there is no
@@ -33,7 +33,7 @@ from websockets.asyncio.client import connect as ws_connect
 from websockets.exceptions import ConnectionClosed
 
 LIVE_URL = os.getenv("OPENAI_LIVE_URL", "wss://api.openai.com/v1/live/sessions")
-LIVE_MODEL = os.getenv("OPENAI_LIVE_MODEL", "gpt-live-1")
+LIVE_MODEL = os.getenv("OPENAI_LIVE_MODEL", "gpt-live-1.1")
 # A built-in voice name ("marin", …) or the id of a voice made with
 # POST /v1/audio/voices ("voice_…"). Empty = the API's default.
 LIVE_VOICE = os.getenv("OPENAI_LIVE_VOICE", "").strip()
