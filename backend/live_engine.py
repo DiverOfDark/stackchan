@@ -4,12 +4,12 @@ One device connection is bridged to one Live API session. The live model
 hears the microphone directly and speaks the replies itself, so there is no
 separate speech-to-text, turn detection or speech synthesis. Anything it
 cannot answer alone it *delegates*: we run the request through the agent LLM
-(Hermes) and hand the result back for it to say.
+(agent.py) and hand the result back for it to say.
 
   device ── PCM 16 kHz ──▶ this bridge ──▶ Live API
   device ◀─ PCM + events ─ this bridge ◀── Live API
                                │
-                               └─ delegation ──▶ agent LLM (tools, long tasks)
+                               └─ delegation ──▶ agent LLM (web search)
 
 The device speaks 16 kHz PCM16 in binary frames and JSON events in text frames.
 One addition: {"t": "sleep"} tells a device that advertised the "sleep"
