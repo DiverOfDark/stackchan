@@ -9,8 +9,8 @@ Ingress is disabled. The backend is on the Service
 {{- end }}
 
 Secrets that must exist before the pod becomes Ready:
-{{- if .Values.hermes.apiKey.externalSecret.enabled }}
-  • Hermes API key — OpenBao path: {{ .Values.hermes.apiKey.externalSecret.remoteKey }} (property: {{ .Values.hermes.apiKey.externalSecret.property }}).
+{{- if not .Values.anthropic.apiKey.existingSecret }}
+  • Anthropic API key — OpenBao path: {{ .Values.anthropic.apiKey.externalSecret.remoteKey }} (property: {{ .Values.anthropic.apiKey.externalSecret.property }}).
 {{- end }}
 {{- if not .Values.openai.apiKey.existingSecret }}
   • OpenAI API key — OpenBao path: {{ .Values.openai.apiKey.externalSecret.remoteKey }} (property: {{ .Values.openai.apiKey.externalSecret.property }}).

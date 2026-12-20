@@ -43,11 +43,14 @@ spec:
             - configMapRef:
                 name: {{ include "voice-assistant.fullname" . }}
           env:
-            - name: HERMES_API_KEY
+            - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "voice-assistant.hermesSecretName" . }}
-                  key: {{ .Values.hermes.apiKey.secretKey }}
+                  name: {{ include "voice-assistant.anthropicSecretName" . }}
+                  key: {{ .Values.anthropic.apiKey.secretKey }}
+                  # The pod starts without it: the robot still talks, and
+                  # lookups fail with a spoken apology until the key exists.
+                  optional: true
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef:

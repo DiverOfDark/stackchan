@@ -1,9 +1,9 @@
 apiVersion: v2
 name: voice-assistant
-description: Femto voice backend (OpenAI speech-to-speech, Hermes for tool work).
+description: Femto voice backend (OpenAI speech-to-speech, Claude with web search for lookups).
 type: application
-version: 0.2.0
-appVersion: "0.2.0"
+version: 0.3.0
+appVersion: "0.3.0"
 kubeVersion: ">=1.27.0-0"
 keywords:
   - voice

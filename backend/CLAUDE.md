@@ -9,7 +9,8 @@
 Voice backend for the **Femto** robot (M5Stack CoreS3, firmware in `firmware/`).
 The robot opens a WebSocket at wake and streams 16 kHz PCM; the backend bridges
 it to OpenAI's speech-to-speech model (`gpt-live-1.1`), which delegates anything
-that needs tools to **Hermes**, the self-hosted agent LLM. See **Backend** below.
+that needs current information to **Claude** with web search (`agent.py`). See
+**Backend** below.
 
 > **The pipecat pipeline is gone** (Scribe/Whisper STT → Hermes → ElevenLabs/Piper
 > TTS, WebRTC, STUNner). The backend no longer serves `/api/offer`, so the old
@@ -199,9 +200,10 @@ and around teardown. `peer_->tick()` stays lock-free (same task as teardown).
 - **Persona:** `STACKCHAN_SYSTEM_PROMPT` (chart `stackchan.systemPrompt`,
   `{name}`/`{honorific}` placeholders) + the live Claude usage paragraph from
   trmnl-cyberpunk + `LIVE_RULES`.
-- **Hermes is the delegate.** The live model has no tools. When it delegates,
-  `_hermes_delegate` sends the conversation transcript to Hermes and the answer
-  goes back as a `session.commentary.append`, which the model says aloud. One
+- **Claude is the delegate** (`agent.py`, `claude-haiku-5-5` with web search
+  as its only tool; `AGENT_*` env). The live model has no tools. When it
+  delegates, `agent.delegate` sends the conversation transcript to Claude and
+  the answer goes back as a `session.commentary.append`, which the model says aloud. One
   delegation at a time; `LIVE_DELEGATION_TIMEOUT_SECS` (120).
 - **Never append context to a running session**: the model reads
   `session.thinking.append` aloud unprompted. Session-specific context (the
