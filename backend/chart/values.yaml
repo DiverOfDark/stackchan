@@ -10,6 +10,11 @@ replicaCount: 1
 nameOverride: ""
 fullnameOverride: ""
 podLabels: {}
+# Extra annotations on the pod template. The API key is read into the
+# environment only at start, so a changed Secret needs a restart: with
+# Stakater Reloader in the cluster, `reloader.stakater.com/auto: "true"` here
+# does that (Reloader reads it from the pod template too).
+podAnnotations: {}
 
 # ── Agent: what the voice model delegates to (web search) ────────────────
 # One OpenAI Responses request with the web search tool (backend/agent.py).

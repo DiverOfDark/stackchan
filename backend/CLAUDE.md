@@ -223,6 +223,11 @@ and around teardown. `peer_->tick()` stays lock-free (same task as teardown).
   turn). No greeting on connect: the user is already speaking.
 - Key: chart ExternalSecret → openbao `trackhound` property `openai_api_key`.
   Billing is $0.05 per session minute; each session logs `billed Ns` on close.
+- Both models can go through an OpenAI-compatible gateway instead of straight
+  to OpenAI: `OPENAI_BASE_URL` for the agent's client, `OPENAI_LIVE_URL` for
+  the voice session's WebSocket (chart `extraEnv`). The homelab deployment
+  does this through LiteLLM, with the gateway's key in place of the OpenAI one
+  and `podAnnotations` asking Reloader to restart the pod when that key changes.
 - **Pages:** `/` is a live transcript log (SSE `/api/transcripts/stream`),
   `/wake-review` labels wake samples. Both ship in the image (Dockerfile copies
   `*.html`).
