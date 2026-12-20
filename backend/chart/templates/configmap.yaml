@@ -1,4 +1,3 @@
-{{- include "voice-assistant.validate" . -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,8 +5,10 @@ metadata:
   labels:
     {{- include "voice-assistant.labels" . | nindent 4 }}
 data:
-  HERMES_BASE_URL: {{ .Values.hermes.baseUrl | quote }}
-  HERMES_MODEL: {{ .Values.hermes.model | quote }}
+  AGENT_MODEL: {{ .Values.agent.model | quote }}
+  AGENT_EFFORT: {{ .Values.agent.effort | quote }}
+  AGENT_LOCATION: {{ .Values.agent.location | quote }}
+  AGENT_TIMEZONE: {{ .Values.agent.timezone | quote }}
   OPENAI_LIVE_MODEL: {{ .Values.openai.liveModel | quote }}
   OPENAI_LIVE_VOICE: {{ .Values.openai.liveVoice | quote }}
   OPENAI_LIVE_VOICE_PROMPT: {{ .Values.openai.liveVoicePrompt | quote }}

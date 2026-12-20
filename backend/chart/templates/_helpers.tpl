@@ -40,17 +40,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{/*
-Name of the K8s Secret that holds the Hermes API key.
-*/}}
-{{- define "voice-assistant.hermesSecretName" -}}
-{{- if .Values.hermes.apiKey.existingSecret -}}
-{{- .Values.hermes.apiKey.existingSecret -}}
-{{- else -}}
-{{- printf "%s-hermes" (include "voice-assistant.fullname" .) -}}
-{{- end -}}
-{{- end -}}
-
-{{/*
 Name of the K8s Secret that holds the OpenAI API key.
 */}}
 {{- define "voice-assistant.openaiSecretName" -}}
@@ -62,14 +51,4 @@ TLS secret name for the Ingress.
 */}}
 {{- define "voice-assistant.ingressTlsSecretName" -}}
 {{- default (printf "%s-tls" (include "voice-assistant.fullname" .)) .Values.ingress.tls.secretName -}}
-{{- end -}}
-
-{{/*
-Validate that a source is configured for the Hermes API key.
-*/}}
-{{- define "voice-assistant.validate" -}}
-{{- $h := .Values.hermes.apiKey -}}
-{{- if and (not $h.existingSecret) (not $h.externalSecret.enabled) (not $h.value) -}}
-{{- fail "Set one of: hermes.apiKey.existingSecret | hermes.apiKey.externalSecret.enabled=true | hermes.apiKey.value" -}}
-{{- end -}}
 {{- end -}}

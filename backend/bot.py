@@ -4,7 +4,7 @@
 # The robot opens a WebSocket (/ws/femto) at wake and streams 16 kHz PCM both
 # ways. This process bridges that socket to OpenAI's speech-to-speech model
 # (live_engine.py), which hears and speaks itself and hands anything that needs
-# tools to Hermes. It also stores the robot's wake samples and logs.
+# tools to a web-search agent (agent.py). It also stores the robot's wake samples and logs.
 #
 import asyncio
 import json
@@ -22,17 +22,14 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Str
 from loguru import logger
 from pydantic import BaseModel
 
+import agent
 from live_engine import LIVE_RULES, LIVE_VOICE_PROMPT, LiveConfig, run_live_session
 
 # --------------------------------------------------------------------------
 # Configuration — all via env (see config.example.env / the ConfigMap+Secret)
 # --------------------------------------------------------------------------
-# Hermes: the agent (OpenAI-compatible API) the voice model delegates to.
-HERMES_BASE_URL = os.getenv(
-    "HERMES_BASE_URL", "http://hermes-api.kubevirt-vms.svc.cluster.local:8642/v1"
-)
-HERMES_MODEL = os.getenv("HERMES_MODEL", "")
-HERMES_API_KEY = os.getenv("HERMES_API_KEY", "")
+# The agent the voice model delegates to is configured in agent.py (AGENT_*);
+# it uses the same key.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 # Shared aiohttp session (usage fetch). Created in the FastAPI lifespan.
@@ -175,10 +172,6 @@ async def lifespan(app: FastAPI):
     logger.info(f"Voice backend starting on :{HTTP_PORT}")
     if not OPENAI_API_KEY:
         logger.warning("OPENAI_API_KEY is empty — Femto cannot talk. Set it via the ExternalSecret.")
-    if not HERMES_MODEL:
-        logger.warning("HERMES_MODEL is empty — set it in the ConfigMap.")
-    if not HERMES_API_KEY:
-        logger.warning("HERMES_API_KEY is empty — set it via the ExternalSecret.")
     global _aiohttp_session
     _aiohttp_session = aiohttp.ClientSession()
     yield
@@ -211,34 +204,6 @@ async def femto_ws(websocket: WebSocket):
     await run_live(websocket, f"ws-{uuid.uuid4().hex[:12]}", meta)
 
 
-_LIVE_DELEGATE_INSTRUCTION = (
-    "You are the reasoning backend of a voice robot. A fast voice model talks "
-    "to the user and has passed this request to you. Do the work, using tools "
-    "when needed, and return only the result as plain text the voice model can "
-    "say aloud: no markdown, lists, emoji or code; spell out units and times."
-)
-
-
-async def _hermes_delegate(system_prompt: str, history: list[dict]) -> str:
-    """Run one delegated request through Hermes and return its final text."""
-    from openai import AsyncOpenAI
-
-    client = AsyncOpenAI(api_key=HERMES_API_KEY or "none", base_url=HERMES_BASE_URL)
-    try:
-        stream = await client.chat.completions.create(
-            model=HERMES_MODEL,
-            messages=[{"role": "system", "content": system_prompt}, *history],
-            stream=True,
-        )
-        parts: list[str] = []
-        async for chunk in stream:
-            if chunk.choices and chunk.choices[0].delta.content:
-                parts.append(chunk.choices[0].delta.content)
-        return "".join(parts)
-    finally:
-        await client.close()
-
-
 async def run_live(websocket: WebSocket, session_id: str, meta: dict) -> None:
     """One Femto session on the speech-to-speech engine."""
     name = str(meta.get("name") or "Femto")[:24]
@@ -255,8 +220,7 @@ async def run_live(websocket: WebSocket, session_id: str, meta: dict) -> None:
         return text
 
     async def delegate(history: list[dict]) -> str:
-        system = " ".join([persona, *usage_text, _LIVE_DELEGATE_INSTRUCTION])
-        return await _hermes_delegate(system, history)
+        return await agent.delegate(" ".join([persona, *usage_text]), history)
 
     caps = meta.get("caps") if isinstance(meta.get("caps"), list) else []
     await run_live_session(

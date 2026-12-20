@@ -11,32 +11,22 @@ nameOverride: ""
 fullnameOverride: ""
 podLabels: {}
 
-# ── Hermes: the agent the voice model delegates to (OpenAI-compatible API) ────────────────────────────────────
-hermes:
-  # Base URL of the OpenAI-compatible endpoint — must include /v1.
-  baseUrl: "http://your-llm.example.com:8000/v1"
-  # Exact model name (see GET /v1/models on your endpoint).
-  model: ""
-  apiKey:
-    # Key under which the API key is stored in the K8s Secret.
-    secretKey: HERMES_API_KEY
-    # Pick ONE source of the API key:
-    #   1) externalSecret.enabled = true  (External Secrets Operator)
-    #   2) value = "sk-..."                (inline; insecure, OK for dev)
-    #   3) existingSecret = "my-secret"    (you create it yourself)
-    externalSecret:
-      enabled: false
-      store: openbao-store
-      storeKind: ClusterSecretStore
-      refreshInterval: "1h"
-      remoteKey: "voice-assistant/hermes"
-      property: "api_key"
-    value: ""
-    existingSecret: ""
+# ── Agent: what the voice model delegates to (web search) ────────────────
+# One OpenAI Responses request with the web search tool (backend/agent.py).
+# It uses the key from `openai.apiKey` below.
+agent:
+  # A text model with web search. gpt-6-luna was the quickest of those tried.
+  model: "gpt-6-luna"
+  # How much the model reasons before answering: the user is waiting.
+  effort: "low"
+  # Where the robot is (for example "Berlin, Germany") and its time zone, so
+  # that "what is the weather" and "what time is it" need no question back.
+  location: ""
+  timezone: "UTC"
 
 # ── Voice model (OpenAI speech-to-speech) ────────────────────────────────
 # The robot's audio goes straight to this model, which hears and speaks
-# itself and delegates tool work to Hermes (backend/live_engine.py).
+# itself and delegates lookups to the agent above (backend/agent.py).
 openai:
   liveModel: "gpt-live-1.1"
   # A built-in voice name (e.g. marin, the API default when empty) or the id
