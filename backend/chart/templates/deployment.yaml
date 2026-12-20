@@ -19,6 +19,9 @@ spec:
         # Roll the pod whenever the ConfigMap (model, voice, persona, …)
         # changes; env vars from envFrom don't reload otherwise.
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       labels:
         {{- include "voice-assistant.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
